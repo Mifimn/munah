@@ -331,6 +331,30 @@ export default function CheckoutPage() {
             </div>
           )}
 
+          <div className="flex items-center gap-3 mb-8">
+            <button
+              type="button"
+              role="switch"
+              aria-checked={isPickup}
+              onClick={() => {
+                setIsPickup(prev => !prev);
+                setError("");
+              }}
+              className={`w-11 h-6 rounded-full transition-colors p-0.5 border border-botanical-green/30 ${
+                isPickup ? "bg-botanical-green" : "bg-transparent"
+              }`}
+            >
+              <span
+                className={`block w-5 h-5 rounded-full transition-transform ${
+                  isPickup ? "translate-x-5 bg-clinical-white" : "translate-x-0 bg-botanical-green"
+                }`}
+              />
+            </button>
+            <span className="text-xs font-bold uppercase tracking-widest text-botanical-green">
+              Pickup (No Shipping Fee)
+            </span>
+          </div>
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
             <div className="space-y-6">
               <input type="text" name="firstName" value={formData.firstName} onChange={handleInputChange} placeholder="First Name" className="w-full bg-transparent border-b border-botanical-green/20 py-3 outline-none focus:border-botanical-green" />
@@ -339,50 +363,41 @@ export default function CheckoutPage() {
               <input type="tel" name="phone" value={formData.phone} onChange={handleInputChange} placeholder="Phone Number" className="w-full bg-transparent border-b border-botanical-green/20 py-3 outline-none focus:border-botanical-green" />
             </div>
             
-            <div className="space-y-6">
-              {/* GPS AUTO-LOCATOR BUTTON */}
-              <div className="relative">
-                <input type="text" name="address" value={formData.address} onChange={handleInputChange} placeholder="Delivery Address" className="w-full bg-transparent border-b border-botanical-green/20 py-3 outline-none focus:border-botanical-green pr-10" />
-                <button 
-                  onClick={handleGetLocation} 
-                  type="button"
-                  title="Use my current location"
-                  className="absolute right-0 top-3 text-botanical-green hover:opacity-70 transition-opacity"
-                >
-                  {isLocating ? <Loader2 size={20} className="animate-spin" /> : <Navigation size={20} />}
-                </button>
-              </div>
+            {!isPickup && (
+              <div className="space-y-6">
+                {/* GPS AUTO-LOCATOR BUTTON */}
+                <div className="relative">
+                  <input type="text" name="address" value={formData.address} onChange={handleInputChange} placeholder="Delivery Address" className="w-full bg-transparent border-b border-botanical-green/20 py-3 outline-none focus:border-botanical-green pr-10" />
+                  <button 
+                    onClick={handleGetLocation} 
+                    type="button"
+                    title="Use my current location"
+                    className="absolute right-0 top-3 text-botanical-green hover:opacity-70 transition-opacity"
+                  >
+                    {isLocating ? <Loader2 size={20} className="animate-spin" /> : <Navigation size={20} />}
+                  </button>
+                </div>
 
-              <input type="text" name="city" value={formData.city} onChange={handleInputChange} placeholder="City" className="w-full bg-transparent border-b border-botanical-green/20 py-3 outline-none focus:border-botanical-green" />
-              
-              <div className="relative border-b border-botanical-green/20 py-1">
-                <div className="flex items-center gap-2 text-[9px] uppercase tracking-widest text-botanical-green/60 font-bold mb-1"><Globe size={12}/> Country</div>
-                <select value={selectedCountry} onChange={handleCountryChange} className="w-full bg-transparent py-2 outline-none focus:border-botanical-green appearance-none text-botanical-green font-serif cursor-pointer">
-                  <option value="" disabled>Select Country...</option>
-                  {countries.map(c => <option key={c.isoCode} value={c.isoCode}>{c.name}</option>)}
-                </select>
-              </div>
+                <input type="text" name="city" value={formData.city} onChange={handleInputChange} placeholder="City" className="w-full bg-transparent border-b border-botanical-green/20 py-3 outline-none focus:border-botanical-green" />
+                
+                <div className="relative border-b border-botanical-green/20 py-1">
+                  <div className="flex items-center gap-2 text-[9px] uppercase tracking-widest text-botanical-green/60 font-bold mb-1"><Globe size={12}/> Country</div>
+                  <select value={selectedCountry} onChange={handleCountryChange} className="w-full bg-transparent py-2 outline-none focus:border-botanical-green appearance-none text-botanical-green font-serif cursor-pointer">
+                    <option value="" disabled>Select Country...</option>
+                    {countries.map(c => <option key={c.isoCode} value={c.isoCode}>{c.name}</option>)}
+                  </select>
+                </div>
 
-              <div className="relative border-b border-botanical-green/20 py-1">
-                <div className="flex items-center gap-2 text-[9px] uppercase tracking-widest text-botanical-green/60 font-bold mb-1"><MapPin size={12}/> State / Province</div>
-                <select value={selectedState} onChange={handleStateChange} disabled={!selectedCountry} className="w-full bg-transparent py-2 outline-none focus:border-botanical-green appearance-none text-botanical-green font-serif cursor-pointer disabled:opacity-30">
-                  <option value="" disabled>Select State...</option>
-                  {availableStates.map(s => <option key={s.isoCode} value={s.name}>{s.name}</option>)}
-                </select>
+                <div className="relative border-b border-botanical-green/20 py-1">
+                  <div className="flex items-center gap-2 text-[9px] uppercase tracking-widest text-botanical-green/60 font-bold mb-1"><MapPin size={12}/> State / Province</div>
+                  <select value={selectedState} onChange={handleStateChange} disabled={!selectedCountry} className="w-full bg-transparent py-2 outline-none focus:border-botanical-green appearance-none text-botanical-green font-serif cursor-pointer disabled:opacity-30">
+                    <option value="" disabled>Select State...</option>
+                    {availableStates.map(s => <option key={s.isoCode} value={s.name}>{s.name}</option>)}
+                  </select>
+                </div>
               </div>
-            </div>
+            )}
           </div>
-
-          <button
-            type="button"
-            onClick={() => {
-              setIsPickup(prev => !prev);
-              setError("");
-            }}
-            className="text-xs font-bold uppercase tracking-widest text-botanical-green underline underline-offset-4 mb-8 inline-block"
-          >
-            {isPickup ? "Pickup Selected (No Shipping Fee) — Switch to Delivery" : "Pickup Instead (No Shipping Fee)"}
-          </button>
 
           <div className="p-8 bg-botanical-green/5 border border-botanical-green/10 rounded-sm mt-12">
             <div className="flex items-center gap-3 text-botanical-green mb-6">
@@ -446,5 +461,4 @@ export default function CheckoutPage() {
       </div>
     </main>
   );
-    }
-    
+}

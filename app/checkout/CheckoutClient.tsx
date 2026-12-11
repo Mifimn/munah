@@ -31,6 +31,7 @@ export default function CheckoutPage() {
   const [availableStates, setAvailableStates] = useState<any[]>([]);
   const [selectedCountry, setSelectedCountry] = useState("");
   const [selectedState, setSelectedState] = useState("");
+  const [isPickup, setIsPickup] = useState(false);
   const [shippingFee, setShippingFee] = useState(0);
   const [isCalculatingShipping, setIsCalculatingShipping] = useState(false);
   const [isLocating, setIsLocating] = useState(false);
@@ -122,8 +123,9 @@ export default function CheckoutPage() {
     return Math.ceil(fee); 
   };
 
-  const isIntl = selectedCountry !== "NG" && selectedCountry !== "";
-  const baseTotal = subtotal + shippingFee;
+  const activeShippingFee = isPickup ? 0 : shippingFee;
+  const isIntl = !isPickup && selectedCountry !== "NG" && selectedCountry !== "";
+  const baseTotal = subtotal + activeShippingFee;
   const paystackFee = calculatePaystackFee(baseTotal, isIntl);
   const finalTotalSettlement = baseTotal + paystackFee;
 
@@ -275,7 +277,10 @@ export default function CheckoutPage() {
     e.preventDefault();
     setError("");
 
-    if (!formData.firstName || !formData.lastName || !formData.email || !formData.phone || !formData.address || !formData.city || !selectedCountry || !selectedState) {
+    const hasContact = formData.firstName && formData.lastName && formData.email && formData.phone;
+    const hasShippingFields = formData.address && formData.city && selectedCountry && selectedState;
+
+    if (!hasContact || (!isPickup && !hasShippingFields)) {
       setError("Please fill out all delivery and contact fields securely.");
       return;
     }
@@ -368,6 +373,17 @@ export default function CheckoutPage() {
             </div>
           </div>
 
+          <button
+            type="button"
+            onClick={() => {
+              setIsPickup(prev => !prev);
+              setError("");
+            }}
+            className="text-xs font-bold uppercase tracking-widest text-botanical-green underline underline-offset-4 mb-8 inline-block"
+          >
+            {isPickup ? "Pickup Selected (No Shipping Fee) — Switch to Delivery" : "Pickup Instead (No Shipping Fee)"}
+          </button>
+
           <div className="p-8 bg-botanical-green/5 border border-botanical-green/10 rounded-sm mt-12">
             <div className="flex items-center gap-3 text-botanical-green mb-6">
               <ShieldCheck size={20} />
@@ -411,7 +427,7 @@ export default function CheckoutPage() {
                   {isCalculatingShipping ? (
                     <span className="flex items-center gap-1"><Loader2 size={10} className="animate-spin" /> Fetching Rate...</span>
                   ) : (
-                    `₦${shippingFee.toLocaleString()}`
+                    `₦${activeShippingFee.toLocaleString()}`
                   )}
                 </span>
               </div>
@@ -430,4 +446,5 @@ export default function CheckoutPage() {
       </div>
     </main>
   );
-}
+    }
+    
